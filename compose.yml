@@ -1,0 +1,42 @@
+    services:
+      db:
+        image: postgres:latest
+        environment:
+          - POSTGRES_DB=postgres
+          - POSTGRES_USER=postgres
+          - POSTGRES_PASSWORD=123
+          - PGDATA=/var/lib/postgresql/data
+        volumes:
+          - ./data:/var/lib/postgresql/data
+          - ./db_init:/docker-entrypoint-initdb.d
+        ports:
+          - 172.17.0.1:5432:5432
+
+      pgadmin4:
+        image: elestio/pgadmin:latest
+        environment: 
+          - PGADMIN_DEFAULT_EMAIL=admin@email.com
+          - PGADMIN_DEFAULT_PASSWORD=123
+          - PGADMIN_LISTEN_PORT=8080
+        ports:
+          - 172.17.0.1:8080:8080
+        volumes:
+          - ./servers.json:/pgadmin4/servers.json
+        depends_on:
+          - db
+    
+      api:
+        build: ./checker
+        image: alexeyspectr/app:1.0.0
+        depends_on:
+          - db
+      
+      web:
+        build: ./plot
+        image: alexeyspectr/plot:1.0.0
+        ports:
+          - 127.0.0.1:5000:5000
+        depends_on:
+          - api
+
+      
